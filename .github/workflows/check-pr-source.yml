@@ -1,0 +1,19 @@
+name: Validate PR source branch toward master
+
+on:
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  check-source-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify that the PR comes from develop
+        run: |
+          if [ "${{ github.head_ref }}" != "develop" ]; then
+            echo "❌ Error: Direct Pull Requests to master from '${{ github.head_ref }}' are not allowed."
+            echo "✅ First make a Pull Request to 'develop'."
+            exit 1
+          fi
+          echo "✅ Valid source branch: ${{ github.head_ref }}"
