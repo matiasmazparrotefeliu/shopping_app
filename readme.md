@@ -38,8 +38,15 @@ shopping_app/
             └── lib/
 ```
 
+## Backend
+
+- `backend/main.py`: FastAPI app with `GET "/"` and `GET "/health"` endpoints.
+- `backend/requirements.txt`: `fastapi` and `uvicorn[standard]`.
+- `backend/Dockerfile`: `python:3.11-slim` image, exposes port `8000`.
+- `docker-compose.dev.yml`: `backend` service at repo root, ports `8000:8000`, dev volume for hot-reload.
+
 ## Notes
 
 - The listed folders are the main ones, without files beyond the structure requested.
-- Backend: layers `domain`, `application`, `infrastructure`, and `presentation` under `backend/src`.
+- Backend: `main.py` at `backend/` root with `/` and `/health` endpoints; Dockerized via `backend/Dockerfile` and `docker-compose.dev.yml`. Layers `domain`, `application`, `infrastructure`, `presentation` are reserved for later phases (no empty folders created in MVP).
 - Frontend: App Router under `app/`, Phase 1 shopping module under `features/shopping/`, and shared pieces under `shared/`.

@@ -47,6 +47,12 @@ frontend/
 - **Respect existing style:** Follow the repository's conventions, typing, error handling, and folder structure.
 - **Focused tests:** Only to validate new behaviors, no excessive suites or trivial tests.
 
+## Backend (MVP)
+
+- `backend/main.py`: FastAPI entry point with `GET "/"` and `GET "/health"` endpoints.
+- `backend/Dockerfile` and `docker-compose.dev.yml`: container and dev compose.
+- Layers `domain`, `application`, `infrastructure`, `presentation` under `backend/src/` are reserved for later phases; not created in the MVP to avoid overengineering.
+
 ## Out of scope
 
 No extra configuration, additional documentation, or auxiliary scripts not requested.
