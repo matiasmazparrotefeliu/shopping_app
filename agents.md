@@ -51,7 +51,10 @@ frontend/
 
 - `backend/main.py`: FastAPI entry point with `GET "/"` and `GET "/health"` endpoints.
 - `backend/Dockerfile` and `docker-compose.dev.yml`: container and dev compose.
-- Layers `domain`, `application`, `infrastructure`, `presentation` under `backend/src/` are reserved for later phases; not created in the MVP to avoid overengineering.
+- `backend/src/domain/identity.py`: `DefaultHouseholdProvider` con UUID constante de hogar por defecto (Fase 1).
+- `backend/src/infrastructure/db/`: SQLAlchemy base, session, modelos (`shopping_lists`, `shopping_list_items`) y repositorio que inyecta `household_id` desde el proveedor de identidad.
+- `backend/alembic/`: configuración y migración inicial (`0001_initial_schema`) que crea ambas tablas con índices y constraints.
+- `backend/.env.example`: variables de entorno por entorno (`DATABASE_URL`, `DEFAULT_HOUSEHOLD_ID`, etc.).
 
 ## Out of scope
 
