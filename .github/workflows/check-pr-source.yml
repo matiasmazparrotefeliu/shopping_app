@@ -4,12 +4,19 @@ on:
   pull_request:
     branches:
       - master
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
 
 jobs:
   check-source-branch:
     runs-on: ubuntu-latest
     steps:
       - name: Verify that the PR comes from develop
+        if: github.event_name == 'pull_request'
         run: |
           if [ "${{ github.head_ref }}" != "develop" ]; then
             echo "❌ Error: Direct Pull Requests to master from '${{ github.head_ref }}' are not allowed."
@@ -17,3 +24,9 @@ jobs:
             exit 1
           fi
           echo "✅ Valid source branch: ${{ github.head_ref }}"
+      - name: Reject direct pushes to master
+        if: github.event_name == 'push'
+        run: |
+          echo "❌ Error: Direct pushes to 'master' are not allowed."
+          echo "✅ First make a Pull Request to 'develop'."
+          exit 1
