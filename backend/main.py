@@ -1,6 +1,10 @@
 from fastapi import FastAPI
 
+from src.presentation.shopping_lists import router as shopping_lists_router
+
 app = FastAPI(title="shopping_app backend")
+
+app.include_router(shopping_lists_router)
 
 
 @app.get("/")
