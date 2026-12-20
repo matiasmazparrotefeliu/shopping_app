@@ -10,7 +10,8 @@ backend/
     ├── domain/                  # Pure core (no FastAPI or SQLAlchemy)
     ├── application/             # Use cases (orchestration)
     ├── infrastructure/          # Technical details
-    └── presentation/            # HTTP layer
+    ├── presentation/            # HTTP layer
+    └── shared/                  # Pure cross-cutting rules
 ```
 
 ## Frontend structure
@@ -55,6 +56,18 @@ frontend/
 - `backend/src/infrastructure/db/`: SQLAlchemy base, session, modelos (`shopping_lists`, `shopping_list_items`) y repositorio que inyecta `household_id` desde el proveedor de identidad.
 - `backend/alembic/`: configuración y migración inicial (`0001_initial_schema`) que crea ambas tablas con índices y constraints.
 - `backend/.env.example`: variables de entorno por entorno (`DATABASE_URL`, `DEFAULT_HOUSEHOLD_ID`, etc.).
+- `backend/src/domain/shopping_list.py`: `ShoppingList` con `assert_mutable()`, estados de ciclo de vida (`open`/`completed`/`canceled`) y guard de mutabilidad (SHOP-101).
+- `backend/src/application/shopping_list_service.py`: servicio de listas con creación, edición, cancelación, promoción a primaria y lista primaria (SHOP-101).
+- `backend/src/presentation/shopping_lists.py`: router de listas con filtro por estado, lista primaria, creación y cancelación (SHOP-101).
+- `backend/src/shared/item_rules.py`: reglas puras de normalización de nombre/notas, unidades y cantidades compatibles (SHOP-102).
+- `backend/src/shared/text_rules.py`: nombre por defecto con fecha y resolución de `store_type` (SHOP-102).
+- `backend/tests/test_shopping_items_api.py` y `test_shopping_lists_api.py`: suites de aceptación de SHOP-101 y SHOP-102.
+- `backend/src/domain/shopping_item.py`: métodos `mark_purchased(at)` / `unmark_purchased()` para transición de compra con idempotencia (SHOP-103).
+- `backend/src/shared/shopping_mode_rules.py`: reglas puras de agrupamiento por rubro, orden alfabético y contadores de progreso (SHOP-103).
+- `backend/src/application/shopping_item_service.py`: `set_item_purchased_state()` y `get_shopping_mode_view()` (SHOP-103).
+- `backend/src/presentation/shopping_item_schemas.py`: `SetPurchasedRequest`, `ShoppingModeGroupResponse`, `ShoppingModeResponse` (SHOP-103).
+- `backend/src/presentation/shopping_list_items.py`: endpoints `PATCH .../purchased` y `GET .../shopping-mode` (SHOP-103).
+- `backend/tests/test_shopping_mode_api.py`: tests de aceptación CA-01 a CA-08 + 422 (SHOP-103).
 
 ## Out of scope
 
