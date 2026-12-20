@@ -142,3 +142,27 @@ class ShoppingListItemResponse(BaseModel):
 
 def to_response(item: ShoppingItem) -> ShoppingListItemResponse:
     return ShoppingListItemResponse.model_validate(item)
+
+
+class SetPurchasedRequest(BaseModel):
+    is_purchased: bool
+
+    @field_validator("is_purchased", mode="before")
+    @classmethod
+    def is_purchased_must_be_bool(cls, value: object) -> bool:
+        if not isinstance(value, bool):
+            raise ValueError("is_purchased must be a boolean")
+        return value
+
+
+class ShoppingModeGroupResponse(BaseModel):
+    category: ItemCategory
+    items: list[ShoppingListItemResponse]
+
+
+class ShoppingModeResponse(BaseModel):
+    total_items: int
+    purchased_items: int
+    pending_items: int
+    pending_groups: list[ShoppingModeGroupResponse]
+    purchased_items_list: list[ShoppingListItemResponse]
