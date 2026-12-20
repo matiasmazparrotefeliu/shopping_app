@@ -1,6 +1,7 @@
 """Dominio puro de ítems de lista de compras (sin dependencias de infraestructura)."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Literal
 
 
@@ -39,3 +40,12 @@ class ShoppingItem:
     purchased_at: str | None = None
     created_at: str | None = None
     updated_at: str | None = None
+
+    def mark_purchased(self, at: datetime) -> None:
+        self.is_purchased = True
+        if self.purchased_at is None:
+            self.purchased_at = at.isoformat()
+
+    def unmark_purchased(self) -> None:
+        self.is_purchased = False
+        self.purchased_at = None
