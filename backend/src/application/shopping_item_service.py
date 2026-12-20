@@ -1,5 +1,7 @@
 """Casos de uso de ítems de lista de compras (capa de aplicación)."""
 
+from datetime import datetime, timezone
+
 from src.domain.shopping_item import ShoppingItem, ItemNotFoundError
 from src.domain.shopping_list import ShoppingListStatus
 from src.infrastructure.db.repositories import ShoppingListRepository
@@ -9,6 +11,18 @@ from src.shared.item_rules import (
     normalize_notes,
     resolve_quantity_unit,
 )
+from src.shared.shopping_mode_rules import (
+    group_pending_items,
+    sort_purchased_latest_first,
+    summarize_progress,
+)
+
+
+def _parse_iso(value: str | None) -> datetime | None:
+    """Convierte una cadena ISO a datetime para persistencia en SQLAlchemy."""
+    if value is None:
+        return None
+    return datetime.fromisoformat(value)
 
 
 class ShoppingListItemNotFoundError(Exception):
@@ -110,3 +124,57 @@ class ShoppingItemService:
                 f"Shopping list {list_id} not found"
             )
         return self._item_repository.list_items(list_id)
+
+    def set_item_purchased_state(
+        self, list_id: int, item_id: int, is_purchased: bool
+    ) -> ShoppingItem | None:
+        """Marca o desmarca un ítem como comprado en una lista open."""
+        self._ensure_list_open(list_id)
+        existing = self._item_repository.get_item(list_id, item_id)
+        if existing is None:
+            raise ShoppingListItemNotFoundError(f"Item {item_id} not found")
+
+        was_purchased = existing.is_purchased
+        was_purchased_at = existing.purchased_at
+
+        now_utc = datetime.now(timezone.utc)
+        if is_purchased:
+            existing.mark_purchased(now_utc)
+        else:
+            existing.unmark_purchased()
+
+        # Idempotencia: si el estado ya coincidía, no se persiste (conserva
+        # purchased_at original y no toca updated_at).
+        if existing.is_purchased == was_purchased and existing.purchased_at == was_purchased_at:
+            return existing
+
+        return self._item_repository.update_item(
+            list_id,
+            item_id,
+            is_purchased=existing.is_purchased,
+            purchased_at=_parse_iso(existing.purchased_at),
+        )
+
+    def get_shopping_mode_view(self, list_id: int) -> dict:
+        """Devuelve la vista agrupada de Modo Compra de una lista.
+
+        Permite lectura en cualquier estado (open, completed, canceled).
+        """
+        shopping_list = self._list_repository.get_by_household_and_id(list_id)
+        if shopping_list is None:
+            raise ShoppingListItemNotFoundError(
+                f"Shopping list {list_id} not found"
+            )
+
+        items = self._item_repository.list_items(list_id)
+        pending_groups = group_pending_items(items)
+        purchased_list = sort_purchased_latest_first(items)
+        total, purchased, pending = summarize_progress(items)
+
+        return {
+            "total_items": total,
+            "purchased_items": purchased,
+            "pending_items": pending,
+            "pending_groups": pending_groups,
+            "purchased_items_list": purchased_list,
+        }
