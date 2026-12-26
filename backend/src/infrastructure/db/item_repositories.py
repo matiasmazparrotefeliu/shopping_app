@@ -168,6 +168,22 @@ class ShoppingListItemRepository:
             db.commit()
             return True
 
+    def delete_items(self, list_id: int, item_ids: list[int]) -> int:
+        """Delete several items from a list in a single session. Returns count deleted."""
+        if not item_ids:
+            return 0
+        with SessionLocal() as db:
+            deleted = (
+                db.query(ShoppingListItem)
+                .filter(
+                    ShoppingListItem.id.in_(item_ids),
+                    ShoppingListItem.shopping_list_id == list_id,
+                )
+                .delete(synchronize_session=False)
+            )
+            db.commit()
+            return deleted
+
     def list_items(self, list_id: int) -> list[ShoppingItemEntity]:
         with SessionLocal() as db:
             models = (
