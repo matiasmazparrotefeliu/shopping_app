@@ -14,6 +14,10 @@ class ListNotOpenError(Exception):
     """Raised when a list that is not open is mutated or transitioned."""
 
 
+class EmptyCompletedListError(Exception):
+    """Raised when attempting to complete a list with no purchased items."""
+
+
 @dataclass
 class ShoppingList:
     id: int | None
@@ -30,5 +34,4 @@ class ShoppingList:
             raise ListNotOpenError(
                 f"Shopping list {self.id} is {self.status.value} and cannot be modified"
             )
-
 
