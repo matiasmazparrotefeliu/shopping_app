@@ -68,6 +68,10 @@ frontend/
 - `backend/src/presentation/shopping_item_schemas.py`: `SetPurchasedRequest`, `ShoppingModeGroupResponse`, `ShoppingModeResponse` (SHOP-103).
 - `backend/src/presentation/shopping_list_items.py`: endpoints `PATCH .../purchased` y `GET .../shopping-mode` (SHOP-103).
 - `backend/tests/test_shopping_mode_api.py`: tests de aceptación CA-01 a CA-08 + 422 (SHOP-103).
+- `backend/src/domain/shopping_list.py`: `EmptyCompletedListError` para el cierre sin ítems comprados (SHOP-104).
+- `backend/src/application/shopping_list_lifecycle_service.py`: `ShoppingListLifecycleService` con `complete_list()`, `get_history()` y `duplicate_list()` (SHOP-104).
+- `backend/src/presentation/shopping_lists.py`: endpoints `POST .../complete`, `GET /history` y `POST .../duplicate` (SHOP-104).
+- `backend/tests/test_shopping_list_completion_api.py`: tests de aceptación CA-01 a CA-09 del cierre, traslado, historial y duplicación (SHOP-104).
 
 ## Out of scope
 
