@@ -1,17 +1,10 @@
-from fastapi import APIRouter, Body, HTTPException, Response
+from fastapi import APIRouter, Body, Response
 
-from src.application.shopping_list_service import (
-    ShoppingListNotFoundError,
-    ShoppingListService,
-)
+from src.application.shopping_list_service import ShoppingListService
 from src.application.shopping_list_lifecycle_service import (
     ShoppingListLifecycleService,
 )
-from src.domain.shopping_list import (
-    EmptyCompletedListError,
-    ListNotOpenError,
-    ShoppingListStatus,
-)
+from src.domain.shopping_list import ShoppingListStatus
 from src.presentation.shopping_list_schemas import (
     CompleteListRequest,
     CompleteListResponse,
@@ -57,21 +50,16 @@ def update_shopping_list(
         or payload.store_type is not None
         or payload.is_primary is not None
     )
-    try:
-        shopping_list = None
-        if has_field_updates:
-            shopping_list = service.update(
-                list_id,
-                name=payload.name,
-                store_type=payload.store_type,
-                is_primary=payload.is_primary,
-            )
-        if payload.status is not None:
-            shopping_list = service.mark_canceled(list_id)
-    except ShoppingListNotFoundError as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
-    except ListNotOpenError as error:
-        raise HTTPException(status_code=409, detail=str(error)) from error
+    shopping_list = None
+    if has_field_updates:
+        shopping_list = service.update(
+            list_id,
+            name=payload.name,
+            store_type=payload.store_type,
+            is_primary=payload.is_primary,
+        )
+    if payload.status is not None:
+        shopping_list = service.mark_canceled(list_id)
     return to_response(shopping_list)
 
 
@@ -84,16 +72,9 @@ def complete_shopping_list(
         payload.move_unpurchased_to_next if payload is not None else True
     )
     service = ShoppingListLifecycleService()
-    try:
-        closed, moved_items_count, next_list_id = service.complete_list(
-            list_id, move_unpurchased_to_next=move_unpurchased_to_next
-        )
-    except ShoppingListNotFoundError as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
-    except ListNotOpenError as error:
-        raise HTTPException(status_code=409, detail=str(error)) from error
-    except EmptyCompletedListError as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+    closed, moved_items_count, next_list_id = service.complete_list(
+        list_id, move_unpurchased_to_next=move_unpurchased_to_next
+    )
     return CompleteListResponse(
         list=to_response(closed),
         moved_items_count=moved_items_count,
@@ -129,16 +110,11 @@ def duplicate_shopping_list(
     if payload is None:
         payload = DuplicateListRequest()
     service = ShoppingListLifecycleService()
-    try:
-        target = service.duplicate_list(
-            list_id,
-            name=payload.name,
-            store_type=payload.store_type,
-            target_list_id=payload.target_list_id,
-        )
-        response.status_code = 201 if payload.target_list_id is None else 200
-    except ShoppingListNotFoundError as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
-    except ListNotOpenError as error:
-        raise HTTPException(status_code=409, detail=str(error)) from error
+    target = service.duplicate_list(
+        list_id,
+        name=payload.name,
+        store_type=payload.store_type,
+        target_list_id=payload.target_list_id,
+    )
+    response.status_code = 201 if payload.target_list_id is None else 200
     return to_response(target)
