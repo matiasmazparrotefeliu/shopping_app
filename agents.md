@@ -72,6 +72,7 @@ frontend/
 - `backend/src/application/shopping_list_lifecycle_service.py`: `ShoppingListLifecycleService` con `complete_list()`, `get_history()` y `duplicate_list()` (SHOP-104).
 - `backend/src/presentation/shopping_lists.py`: endpoints `POST .../complete`, `GET /history` y `POST .../duplicate` (SHOP-104).
 - `backend/tests/test_shopping_list_completion_api.py`: tests de aceptación CA-01 a CA-09 del cierre, traslado, historial y duplicación (SHOP-104).
+- FIX-SHOP-001: `ShoppingListLifecycleService.get_history()` devuelve el resumen de progreso (`total_items`, `purchased_items`) para `/history`; `backend/src/presentation/shopping_lists.py` ya no importa `ShoppingItemService` ni `shopping_mode_rules.py`.
 
 ## Out of scope
 
