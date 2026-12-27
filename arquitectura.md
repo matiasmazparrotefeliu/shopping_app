@@ -1,7 +1,7 @@
 # Arquitectura de `shopping_app` (backend Fase 1)
 
 Diagramas basados exclusivamente en componentes existentes en el código
-(SHOP-101 a SHOP-104, FIX-SHOP-001). No se representan abstracciones ni migraciones futuras.
+(SHOP-101 a SHOP-104, FIX-SHOP-001, FIX-SHOP-002). No se representan abstracciones ni migraciones futuras.
 
 ## 1. Capas y dependencias
 
@@ -11,6 +11,7 @@ flowchart TB
         main["main.py"]
         rlists["shopping_lists.py<br/>/api/v1/shopping-lists"]
         ritems["shopping_list_items.py<br/>/items · /purchased · /shopping-mode"]
+        exh["exception_handlers.py<br/>excepciones → 404/409/422"]
         slsch["shopping_list_schemas.py"]
         itemsch["shopping_item_schemas.py"]
     end
@@ -27,10 +28,11 @@ flowchart TB
         dident["DefaultHouseholdProvider<br/>identity.py"]
     end
 
-    subgraph S["shared · reglas puras"]
+    subgraph S["shared · reglas puras + taxonomía de errores (hoja)"]
         irl["item_rules.py"]
         trl["text_rules.py"]
         smr["shopping_mode_rules.py"]
+        err["errors.py<br/>AppError + errores"]
     end
 
     subgraph I["infrastructure · SQLAlchemy + Alembic"]
@@ -45,6 +47,8 @@ flowchart TB
 
     main --> rlists
     main --> ritems
+    main --> exh
+    exh --> err
 
     rlists --> slsvc
     rlists --> lcsvc
@@ -52,16 +56,19 @@ flowchart TB
 
     slsvc --> lr
     slsvc --> dlist
+    slsvc --> err
     slsvc --> trl
     itsvc --> lr
     itsvc --> ir
     itsvc --> irl
     itsvc --> smr
     itsvc --> ditem
+    itsvc --> err
     lcsvc --> lr
     lcsvc --> ir
     lcsvc --> itsvc
     lcsvc --> smr
+    lcsvc --> err
     lcsvc --> trl
 
     lr --> dlist
@@ -72,6 +79,7 @@ flowchart TB
     ir --> irl
     ir --> mdl
     smr --> ditem
+    dlist --> err
 
     mdl --> ses
     alm -. migra .-> db
@@ -82,8 +90,15 @@ Notas de lectura:
 
 - `application` importa repositorios concretos de `infrastructure` (no hay
   interfaces de repositorio, composition root ni `Depends`).
-- `presentation` también importa `domain` (excepciones `ListNotOpenError`,
-  `EmptyCompletedListError`).
+- `presentation/exception_handlers.py` es el único lugar que traduce excepciones
+  de dominio (`ListNotOpenError`, `EmptyCompletedListError`) y de aplicación
+  (`ShoppingListNotFoundError`, `ShoppingListItemNotFoundError`) a HTTP
+  404/409/422 (FIX-SHOP-002).
+- `shared/errors.py` es la taxonomía central de errores (`AppError` como base
+  de `ListNotOpenError`, `EmptyCompletedListError`, `ItemNotFoundError`,
+  `ShoppingListNotFoundError` y `ShoppingListItemNotFoundError`); es un módulo
+  hoja sin imports de `src/`, consumido por `domain`, `application` y
+  `presentation/exception_handlers.py` (FIX-SHOP-002).
 - El resumen de progreso de `/history` (`total_items` / `purchased_items`) se
   calcula en `ShoppingListLifecycleService.get_history()` usando
   `shared/shopping_mode_rules.py` (FIX-SHOP-001).
@@ -131,10 +146,12 @@ flowchart LR
 | App FastAPI (`/`, `/health`) | `backend/main.py` |
 | Routers de listas | `backend/src/presentation/shopping_lists.py` |
 | Routers de ítems | `backend/src/presentation/shopping_list_items.py` |
+| Mapeo central de excepciones → HTTP | `backend/src/presentation/exception_handlers.py` |
 | Schemas Pydantic | `backend/src/presentation/shopping_list_schemas.py`, `shopping_item_schemas.py` |
 | Servicios de listas / ítems / ciclo de vida | `backend/src/application/shopping_list_service.py`, `shopping_item_service.py`, `shopping_list_lifecycle_service.py` |
 | Entidades y reglas de dominio | `backend/src/domain/shopping_list.py`, `shopping_item.py`, `identity.py` |
 | Reglas puras | `backend/src/shared/item_rules.py`, `text_rules.py`, `shopping_mode_rules.py` |
+| Taxonomía de errores (`AppError` + clases) | `backend/src/shared/errors.py` |
 | Repositorios | `backend/src/infrastructure/db/repositories.py`, `item_repositories.py` |
 | Modelos / sesión / base | `backend/src/infrastructure/db/models.py`, `session.py`, `base.py` |
 | Migraciones | `backend/alembic/versions/0001_*.py`, `0002_*.py`, `0003_*.py` |

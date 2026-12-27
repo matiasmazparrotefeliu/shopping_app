@@ -11,7 +11,7 @@ backend/
     ├── application/             # Use cases (orchestration)
     ├── infrastructure/          # Technical details
     ├── presentation/            # HTTP layer
-    └── shared/                  # Pure cross-cutting rules
+    └── shared/                  # Pure cross-cutting rules and error taxonomy
 ```
 
 ## Frontend structure
@@ -73,6 +73,7 @@ frontend/
 - `backend/src/presentation/shopping_lists.py`: endpoints `POST .../complete`, `GET /history` y `POST .../duplicate` (SHOP-104).
 - `backend/tests/test_shopping_list_completion_api.py`: tests de aceptación CA-01 a CA-09 del cierre, traslado, historial y duplicación (SHOP-104).
 - FIX-SHOP-001: `ShoppingListLifecycleService.get_history()` devuelve el resumen de progreso (`total_items`, `purchased_items`) para `/history`; `backend/src/presentation/shopping_lists.py` ya no importa `ShoppingItemService` ni `shopping_mode_rules.py`.
+- FIX-SHOP-002: `backend/src/presentation/exception_handlers.py` centraliza la traducción de excepciones a HTTP (404/409/422), registrado en `backend/main.py`; `backend/src/shared/errors.py` concentra la taxonomía (`AppError` base + `ListNotOpenError`, `EmptyCompletedListError`, `ItemNotFoundError`, `ShoppingListNotFoundError`, `ShoppingListItemNotFoundError`); `shopping_lists.py` y `shopping_list_items.py` ya no traducen excepciones con `try/except`.
 
 ## Out of scope
 
