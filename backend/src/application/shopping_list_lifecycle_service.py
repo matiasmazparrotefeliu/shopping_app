@@ -12,6 +12,7 @@ from src.domain.shopping_list import (
 )
 from src.infrastructure.db.item_repositories import ShoppingListItemRepository
 from src.infrastructure.db.repositories import ShoppingListRepository
+from src.shared.shopping_mode_rules import summarize_progress
 from src.shared.text_rules import resolve_new_list_name, resolve_store_type
 
 
@@ -74,9 +75,14 @@ class ShoppingListLifecycleService:
             raise ShoppingListNotFoundError(f"Shopping list {list_id} not found")
         return closed, moved_items_count, next_list_id
 
-    def get_history(self) -> list[ShoppingList]:
-        """Return closed lists for the household, newest completed first."""
-        return self._list_repository.get_completed_history()
+    def get_history(self) -> list[tuple[ShoppingList, int, int]]:
+        """Return closed lists with progress summary, newest completed first."""
+        history: list[tuple[ShoppingList, int, int]] = []
+        for shopping_list in self._list_repository.get_completed_history():
+            items = self._item_repository.list_items(shopping_list.id)
+            total_items, purchased_items, _pending = summarize_progress(items)
+            history.append((shopping_list, total_items, purchased_items))
+        return history
 
     def duplicate_list(
         self,
