@@ -4,9 +4,11 @@ on:
   pull_request:
     branches:
       - master
-  push:
-    branches:
-      - master
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
 
 permissions:
   contents: read
@@ -14,19 +16,16 @@ permissions:
 jobs:
   check-source-branch:
     runs-on: ubuntu-latest
+
     steps:
       - name: Verify that the PR comes from develop
-        if: github.event_name == 'pull_request'
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
         run: |
-          if [ "${{ github.head_ref }}" != "develop" ]; then
-            echo "❌ Error: Direct Pull Requests to master from '${{ github.head_ref }}' are not allowed."
+          if [ "$SOURCE_BRANCH" != "develop" ]; then
+            echo "❌ Error: Direct Pull Requests to master from '$SOURCE_BRANCH' are not allowed."
             echo "✅ First make a Pull Request to 'develop'."
             exit 1
           fi
-          echo "✅ Valid source branch: ${{ github.head_ref }}"
-      - name: Reject direct pushes to master
-        if: github.event_name == 'push'
-        run: |
-          echo "❌ Error: Direct pushes to 'master' are not allowed."
-          echo "✅ First make a Pull Request to 'develop'."
-          exit 1
+
+          echo "✅ Valid source branch: $SOURCE_BRANCH"
