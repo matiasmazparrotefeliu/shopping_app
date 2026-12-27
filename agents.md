@@ -75,6 +75,7 @@ frontend/
 - FIX-SHOP-001: `ShoppingListLifecycleService.get_history()` devuelve el resumen de progreso (`total_items`, `purchased_items`) para `/history`; `backend/src/presentation/shopping_lists.py` ya no importa `ShoppingItemService` ni `shopping_mode_rules.py`.
 - FIX-SHOP-002: `backend/src/presentation/exception_handlers.py` centraliza la traducción de excepciones a HTTP (404/409/422), registrado en `backend/main.py`; `backend/src/shared/errors.py` concentra la taxonomía (`AppError` base + `ListNotOpenError`, `EmptyCompletedListError`, `ItemNotFoundError`, `ShoppingListNotFoundError`, `ShoppingListItemNotFoundError`); `shopping_lists.py` y `shopping_list_items.py` ya no traducen excepciones con `try/except`.
 - FIX-SHOP-003: `backend/src/shared/shopping_mode_rules.py` se movió a `backend/src/domain/shopping_mode_rules.py`; `backend/src/shared/` ya no importa módulos de `backend/src/domain/` y la lógica de agrupamiento, orden y contadores se mantiene sin cambios.
+- FIX-SHOP-004: la decisión de consolidación y el uso de `item_rules.py` se concentran en `ShoppingItemService.add_or_consolidate_item()`; `backend/src/infrastructure/db/item_repositories.py` ya no importa `item_rules` y queda limitado a buscar/insertar/actualizar (`find_pending_item`, `create_item`, `update_item`), sin cambios en la matriz de consolidación ni en los códigos 201/200.
 
 ## Out of scope
 
