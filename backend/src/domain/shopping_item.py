@@ -21,10 +21,6 @@ ItemCategory = Literal[
 ItemUnit = Literal["u", "g", "kg", "ml", "l"]
 
 
-class ItemNotFoundError(Exception):
-    """Raised when an item does not exist for the given list or household."""
-
-
 @dataclass
 class ShoppingItem:
     id: int | None

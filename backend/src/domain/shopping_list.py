@@ -3,19 +3,13 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 
+from src.shared.errors import EmptyCompletedListError, ListNotOpenError
+
 
 class ShoppingListStatus(str, Enum):
     open = "open"
     completed = "completed"
     canceled = "canceled"
-
-
-class ListNotOpenError(Exception):
-    """Raised when a list that is not open is mutated or transitioned."""
-
-
-class EmptyCompletedListError(Exception):
-    """Raised when attempting to complete a list with no purchased items."""
 
 
 @dataclass

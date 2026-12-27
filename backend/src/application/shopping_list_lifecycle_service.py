@@ -3,15 +3,14 @@
 from datetime import date, datetime, timezone
 
 from src.application.shopping_item_service import ShoppingItemService
-from src.application.shopping_list_service import ShoppingListNotFoundError
-from src.domain.shopping_list import (
-    EmptyCompletedListError,
-    ListNotOpenError,
-    ShoppingList,
-    ShoppingListStatus,
-)
+from src.domain.shopping_list import ShoppingList, ShoppingListStatus
 from src.infrastructure.db.item_repositories import ShoppingListItemRepository
 from src.infrastructure.db.repositories import ShoppingListRepository
+from src.shared.errors import (
+    EmptyCompletedListError,
+    ListNotOpenError,
+    ShoppingListNotFoundError,
+)
 from src.shared.shopping_mode_rules import summarize_progress
 from src.shared.text_rules import resolve_new_list_name, resolve_store_type
 
