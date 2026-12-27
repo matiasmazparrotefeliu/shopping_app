@@ -1,7 +1,7 @@
 # Arquitectura de `shopping_app` (backend Fase 1)
 
 Diagramas basados exclusivamente en componentes existentes en el código
-(SHOP-101 a SHOP-104, FIX-SHOP-001, FIX-SHOP-002). No se representan abstracciones ni migraciones futuras.
+(SHOP-101 a SHOP-104, FIX-SHOP-001, FIX-SHOP-002, FIX-SHOP-003). No se representan abstracciones ni migraciones futuras.
 
 ## 1. Capas y dependencias
 
@@ -26,12 +26,12 @@ flowchart TB
         dlist["ShoppingList + assert_mutable()<br/>shopping_list.py"]
         ditem["ShoppingItem + mark_purchased()<br/>shopping_item.py"]
         dident["DefaultHouseholdProvider<br/>identity.py"]
+        smr["shopping_mode_rules.py"]
     end
 
     subgraph S["shared · reglas puras + taxonomía de errores (hoja)"]
         irl["item_rules.py"]
         trl["text_rules.py"]
-        smr["shopping_mode_rules.py"]
         err["errors.py<br/>AppError + errores"]
     end
 
@@ -101,8 +101,9 @@ Notas de lectura:
   `presentation/exception_handlers.py` (FIX-SHOP-002).
 - El resumen de progreso de `/history` (`total_items` / `purchased_items`) se
   calcula en `ShoppingListLifecycleService.get_history()` usando
-  `shared/shopping_mode_rules.py` (FIX-SHOP-001).
-- `shared/shopping_mode_rules.py` depende de `domain/shopping_item.py`.
+  `domain/shopping_mode_rules.py` (FIX-SHOP-001 / FIX-SHOP-003).
+- `shared/` no importa módulos de `domain/`; `domain/shopping_mode_rules.py`
+  depende de `domain/shopping_item.py` (FIX-SHOP-003).
 - Cada operación de repositorio abre su propio `SessionLocal`.
 
 ## 2. Flujo representativo: alta/consolidación de ítem
@@ -149,8 +150,8 @@ flowchart LR
 | Mapeo central de excepciones → HTTP | `backend/src/presentation/exception_handlers.py` |
 | Schemas Pydantic | `backend/src/presentation/shopping_list_schemas.py`, `shopping_item_schemas.py` |
 | Servicios de listas / ítems / ciclo de vida | `backend/src/application/shopping_list_service.py`, `shopping_item_service.py`, `shopping_list_lifecycle_service.py` |
-| Entidades y reglas de dominio | `backend/src/domain/shopping_list.py`, `shopping_item.py`, `identity.py` |
-| Reglas puras | `backend/src/shared/item_rules.py`, `text_rules.py`, `shopping_mode_rules.py` |
+| Entidades y reglas de dominio | `backend/src/domain/shopping_list.py`, `shopping_item.py`, `identity.py`, `shopping_mode_rules.py` |
+| Reglas puras | `backend/src/shared/item_rules.py`, `text_rules.py` |
 | Taxonomía de errores (`AppError` + clases) | `backend/src/shared/errors.py` |
 | Repositorios | `backend/src/infrastructure/db/repositories.py`, `item_repositories.py` |
 | Modelos / sesión / base | `backend/src/infrastructure/db/models.py`, `session.py`, `base.py` |
