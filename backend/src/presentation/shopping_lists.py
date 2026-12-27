@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Body, HTTPException, Response
 
-from src.application.shopping_item_service import ShoppingItemService
 from src.application.shopping_list_service import (
     ShoppingListNotFoundError,
     ShoppingListService,
@@ -13,7 +12,6 @@ from src.domain.shopping_list import (
     ListNotOpenError,
     ShoppingListStatus,
 )
-from src.shared.shopping_mode_rules import summarize_progress
 from src.presentation.shopping_list_schemas import (
     CompleteListRequest,
     CompleteListResponse,
@@ -106,11 +104,8 @@ def complete_shopping_list(
 @router.get("/history", response_model=list[HistoryListSummaryResponse])
 def get_shopping_history() -> list[HistoryListSummaryResponse]:
     service = ShoppingListLifecycleService()
-    item_service = ShoppingItemService()
     result: list[HistoryListSummaryResponse] = []
-    for shopping_list in service.get_history():
-        items = item_service.list_items(shopping_list.id)
-        total, purchased, _pending = summarize_progress(items)
+    for shopping_list, total_items, purchased_items in service.get_history():
         result.append(
             HistoryListSummaryResponse(
                 id=shopping_list.id,
@@ -118,8 +113,8 @@ def get_shopping_history() -> list[HistoryListSummaryResponse]:
                 store_type=shopping_list.store_type,
                 status=shopping_list.status,
                 completed_at=shopping_list.completed_at,
-                purchased_items=purchased,
-                total_items=total,
+                purchased_items=purchased_items,
+                total_items=total_items,
             )
         )
     return result
