@@ -2,10 +2,11 @@
 
 from datetime import datetime, timezone
 
-from src.domain.shopping_item import ShoppingItem, ItemNotFoundError
+from src.domain.shopping_item import ShoppingItem
 from src.domain.shopping_list import ShoppingListStatus
 from src.infrastructure.db.repositories import ShoppingListRepository
 from src.infrastructure.db.item_repositories import ShoppingListItemRepository
+from src.shared.errors import ShoppingListItemNotFoundError
 from src.shared.item_rules import (
     normalize_item_name,
     normalize_notes,
@@ -25,10 +26,6 @@ def _parse_iso(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value)
 
 
-class ShoppingListItemNotFoundError(Exception):
-    """Raised when an item does not exist for the given list or household."""
-
-
 class ShoppingItemService:
     def __init__(
         self,
@@ -45,7 +42,7 @@ class ShoppingItemService:
                 f"Shopping list {list_id} not found"
             )
         if shopping_list.status is not ShoppingListStatus.open:
-            from src.domain.shopping_list import ListNotOpenError
+            from src.shared.errors import ListNotOpenError
 
             raise ListNotOpenError(
                 f"Shopping list {list_id} is {shopping_list.status.value} and cannot be modified"

@@ -1,16 +1,9 @@
 from datetime import date
 
-from src.domain.shopping_list import (
-    ListNotOpenError,
-    ShoppingList,
-    ShoppingListStatus,
-)
+from src.domain.shopping_list import ShoppingList, ShoppingListStatus
 from src.infrastructure.db.repositories import ShoppingListRepository
+from src.shared.errors import ListNotOpenError, ShoppingListNotFoundError
 from src.shared.text_rules import resolve_new_list_name, resolve_store_type
-
-
-class ShoppingListNotFoundError(Exception):
-    """Raised when a shopping list does not exist for the household."""
 
 
 class ShoppingListService:
