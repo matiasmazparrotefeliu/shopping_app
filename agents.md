@@ -63,7 +63,7 @@ frontend/
 - `backend/src/shared/text_rules.py`: nombre por defecto con fecha y resolución de `store_type` (SHOP-102).
 - `backend/tests/test_shopping_items_api.py` y `test_shopping_lists_api.py`: suites de aceptación de SHOP-101 y SHOP-102.
 - `backend/src/domain/shopping_item.py`: métodos `mark_purchased(at)` / `unmark_purchased()` para transición de compra con idempotencia (SHOP-103).
-- `backend/src/shared/shopping_mode_rules.py`: reglas puras de agrupamiento por rubro, orden alfabético y contadores de progreso (SHOP-103).
+- `backend/src/domain/shopping_mode_rules.py`: reglas puras de agrupamiento por rubro, orden alfabético y contadores de progreso (SHOP-103 / FIX-SHOP-003).
 - `backend/src/application/shopping_item_service.py`: `set_item_purchased_state()` y `get_shopping_mode_view()` (SHOP-103).
 - `backend/src/presentation/shopping_item_schemas.py`: `SetPurchasedRequest`, `ShoppingModeGroupResponse`, `ShoppingModeResponse` (SHOP-103).
 - `backend/src/presentation/shopping_list_items.py`: endpoints `PATCH .../purchased` y `GET .../shopping-mode` (SHOP-103).
@@ -74,6 +74,7 @@ frontend/
 - `backend/tests/test_shopping_list_completion_api.py`: tests de aceptación CA-01 a CA-09 del cierre, traslado, historial y duplicación (SHOP-104).
 - FIX-SHOP-001: `ShoppingListLifecycleService.get_history()` devuelve el resumen de progreso (`total_items`, `purchased_items`) para `/history`; `backend/src/presentation/shopping_lists.py` ya no importa `ShoppingItemService` ni `shopping_mode_rules.py`.
 - FIX-SHOP-002: `backend/src/presentation/exception_handlers.py` centraliza la traducción de excepciones a HTTP (404/409/422), registrado en `backend/main.py`; `backend/src/shared/errors.py` concentra la taxonomía (`AppError` base + `ListNotOpenError`, `EmptyCompletedListError`, `ItemNotFoundError`, `ShoppingListNotFoundError`, `ShoppingListItemNotFoundError`); `shopping_lists.py` y `shopping_list_items.py` ya no traducen excepciones con `try/except`.
+- FIX-SHOP-003: `backend/src/shared/shopping_mode_rules.py` se movió a `backend/src/domain/shopping_mode_rules.py`; `backend/src/shared/` ya no importa módulos de `backend/src/domain/` y la lógica de agrupamiento, orden y contadores se mantiene sin cambios.
 
 ## Out of scope
 

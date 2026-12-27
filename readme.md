@@ -55,10 +55,11 @@ shopping_app/
 - `backend/src/shared/item_rules.py`: pure rules for item name/notes normalization and quantity/unit conversion (SHOP-102).
 - `backend/src/shared/text_rules.py`: pure rules for default names and store type resolution (SHOP-102).
 - `backend/tests/test_shopping_items_api.py` and `test_shopping_lists_api.py`: acceptance test suites for SHOP-101 and SHOP-102.
-- `backend/src/domain/shopping_item.py` and `backend/src/shared/shopping_mode_rules.py`: SHOP-103 purchase transition with idempotency (`mark_purchased` / `unmark_purchased`) and pure rules for the Shopping Mode view.
+- `backend/src/domain/shopping_item.py` and `backend/src/domain/shopping_mode_rules.py`: SHOP-103 purchase transition with idempotency (`mark_purchased` / `unmark_purchased`) and pure rules for the Shopping Mode view (FIX-SHOP-003).
 - SHOP-103 endpoints on the items router: `PATCH /api/v1/shopping-lists/{list_id}/items/{item_id}/purchased` and `GET /api/v1/shopping-lists/{list_id}/shopping-mode`.
 - FIX-SHOP-001: `GET /api/v1/shopping-lists/history` progress summary (`total_items` / `purchased_items`) is computed in `backend/src/application/shopping_list_lifecycle_service.py`; `backend/src/presentation/shopping_lists.py` no longer imports `ShoppingItemService` or `shopping_mode_rules.py`.
 - FIX-SHOP-002: central exception-to-HTTP mapping in `backend/src/presentation/exception_handlers.py` registered in `backend/main.py` (404/409/422), plus central error taxonomy in `backend/src/shared/errors.py` (`AppError` base class with `ListNotOpenError`, `EmptyCompletedListError`, `ItemNotFoundError`, `ShoppingListNotFoundError` and `ShoppingListItemNotFoundError`); list and item routers no longer contain `try/except` translation blocks.
+- FIX-SHOP-003: `shopping_mode_rules.py` moved from `backend/src/shared/` to `backend/src/domain/`; no file under `backend/src/shared/` imports `backend/src/domain/`, and grouping, sorting and progress-counter logic remains unchanged.
 
 ## Notes
 

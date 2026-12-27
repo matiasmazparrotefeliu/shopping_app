@@ -4,6 +4,7 @@ from datetime import date, datetime, timezone
 
 from src.application.shopping_item_service import ShoppingItemService
 from src.domain.shopping_list import ShoppingList, ShoppingListStatus
+from src.domain.shopping_mode_rules import summarize_progress
 from src.infrastructure.db.item_repositories import ShoppingListItemRepository
 from src.infrastructure.db.repositories import ShoppingListRepository
 from src.shared.errors import (
@@ -11,7 +12,6 @@ from src.shared.errors import (
     ListNotOpenError,
     ShoppingListNotFoundError,
 )
-from src.shared.shopping_mode_rules import summarize_progress
 from src.shared.text_rules import resolve_new_list_name, resolve_store_type
 
 
