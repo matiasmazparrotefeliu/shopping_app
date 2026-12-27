@@ -29,29 +29,14 @@ class ShoppingListItemRepository:
             updated_at=model.updated_at.isoformat() if model.updated_at else None,
         )
 
-    def add_or_consolidate(
+    def find_pending_item(
         self,
         list_id: int,
-        name: str,
         normalized_name: str,
-        category: str,
-        quantity: float | None,
-        unit: str | None,
         notes: str | None,
-    ) -> tuple[ShoppingItemEntity, bool]:
-        """Inserta un ítem o consolida con uno existente pendiente equivalente.
-
-        Devuelve (item, created): created=True cuando se creó una línea nueva,
-        created=False cuando se consolidó sobre una existente.
-        """
-        from src.shared.item_rules import (
-            sum_quantities,
-            resolve_category_on_merge,
-            units_compatible,
-        )
-
+    ) -> ShoppingItemEntity | None:
         with SessionLocal() as db:
-            existing = (
+            model = (
                 db.query(ShoppingListItem)
                 .filter(
                     ShoppingListItem.shopping_list_id == list_id,
@@ -61,62 +46,36 @@ class ShoppingListItemRepository:
                 )
                 .first()
             )
+            if model is None:
+                return None
+            return self._to_domain(model)
 
-            if existing is None:
-                model = ShoppingListItem(
-                    shopping_list_id=list_id,
-                    name=name,
-                    normalized_name=normalized_name,
-                    category=category,
-                    quantity=quantity,
-                    unit=unit,
-                    notes=notes,
-                    supply_id=None,
-                    is_purchased=False,
-                )
-                db.add(model)
-                db.commit()
-                db.refresh(model)
-                return self._to_domain(model), True
-
-            # Unidades incompatibles con cantidad en ambos: no se consolidan,
-            # se crea una línea nueva para no perder información.
-            if (
-                existing.quantity is not None
-                and quantity is not None
-                and existing.unit is not None
-                and unit is not None
-                and not units_compatible(existing.unit, unit)
-            ):
-                model = ShoppingListItem(
-                    shopping_list_id=list_id,
-                    name=name,
-                    normalized_name=normalized_name,
-                    category=category,
-                    quantity=quantity,
-                    unit=unit,
-                    notes=notes,
-                    supply_id=None,
-                    is_purchased=False,
-                )
-                db.add(model)
-                db.commit()
-                db.refresh(model)
-                return self._to_domain(model), True
-
-            new_q, new_u = sum_quantities(
-                existing.quantity, existing.unit, quantity, unit
+    def create_item(
+        self,
+        list_id: int,
+        name: str,
+        normalized_name: str,
+        category: str,
+        quantity: float | None,
+        unit: str | None,
+        notes: str | None,
+    ) -> ShoppingItemEntity:
+        with SessionLocal() as db:
+            model = ShoppingListItem(
+                shopping_list_id=list_id,
+                name=name,
+                normalized_name=normalized_name,
+                category=category,
+                quantity=quantity,
+                unit=unit,
+                notes=notes,
+                supply_id=None,
+                is_purchased=False,
             )
-            if new_q is None:
-                # Ambos sin cantidad: no se duplica la línea.
-                return self._to_domain(existing), False
-
-            existing.quantity = new_q
-            existing.unit = new_u
-            existing.category = resolve_category_on_merge(existing.category, category)
+            db.add(model)
             db.commit()
-            db.refresh(existing)
-            return self._to_domain(existing), False
+            db.refresh(model)
+            return self._to_domain(model)
 
     def get_item(self, list_id: int, item_id: int) -> ShoppingItemEntity | None:
         with SessionLocal() as db:
