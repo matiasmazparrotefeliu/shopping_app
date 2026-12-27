@@ -4,6 +4,11 @@ from datetime import datetime, timezone
 
 from src.domain.shopping_item import ShoppingItem
 from src.domain.shopping_list import ShoppingListStatus
+from src.domain.shopping_mode_rules import (
+    group_pending_items,
+    sort_purchased_latest_first,
+    summarize_progress,
+)
 from src.infrastructure.db.repositories import ShoppingListRepository
 from src.infrastructure.db.item_repositories import ShoppingListItemRepository
 from src.shared.errors import ShoppingListItemNotFoundError
@@ -11,11 +16,6 @@ from src.shared.item_rules import (
     normalize_item_name,
     normalize_notes,
     resolve_quantity_unit,
-)
-from src.shared.shopping_mode_rules import (
-    group_pending_items,
-    sort_purchased_latest_first,
-    summarize_progress,
 )
 
 
