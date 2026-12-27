@@ -1,7 +1,7 @@
 # Arquitectura de `shopping_app` (backend Fase 1)
 
 Diagramas basados exclusivamente en componentes existentes en el código
-(SHOP-101 a SHOP-104, FIX-SHOP-001, FIX-SHOP-002, FIX-SHOP-003). No se representan abstracciones ni migraciones futuras.
+(SHOP-101 a SHOP-104, FIX-SHOP-001, FIX-SHOP-002, FIX-SHOP-003, FIX-SHOP-004). No se representan abstracciones ni migraciones futuras.
 
 ## 1. Capas y dependencias
 
@@ -76,7 +76,6 @@ flowchart TB
     lr --> trl
     lr --> mdl
     ir --> ditem
-    ir --> irl
     ir --> mdl
     smr --> ditem
     dlist --> err
@@ -104,6 +103,10 @@ Notas de lectura:
   `domain/shopping_mode_rules.py` (FIX-SHOP-001 / FIX-SHOP-003).
 - `shared/` no importa módulos de `domain/`; `domain/shopping_mode_rules.py`
   depende de `domain/shopping_item.py` (FIX-SHOP-003).
+- La decisión de consolidación y el uso de `shared/item_rules.py` se concentran
+  en `ShoppingItemService.add_or_consolidate_item()` (FIX-SHOP-004);
+  `ShoppingListItemRepository` solo busca, inserta y actualiza registros
+  (`find_pending_item`, `create_item`, `update_item`) y no importa `item_rules`.
 - Cada operación de repositorio abre su propio `SessionLocal`.
 
 ## 2. Flujo representativo: alta/consolidación de ítem
@@ -122,11 +125,22 @@ sequenceDiagram
     R->>S: add_or_consolidate_item(...)
     S->>S: _ensure_list_open() → 404/409
     S->>RU: normalize_item_name · normalize_notes · resolve_quantity_unit
-    S->>RP: add_or_consolidate(...)
-    RP->>RU: sum_quantities · units_compatible · resolve_category_on_merge
-    RP->>DB: buscar existente / insertar / actualizar + commit
-    RP-->>S: (ShoppingItem, created)
-    S-->>R: ShoppingItem
+    S->>RP: find_pending_item(list_id, normalized_name, notes)
+    RP->>DB: SELECT ítem pendiente equivalente
+    RP-->>S: ShoppingItem | None
+    S->>RU: units_compatible · sum_quantities · resolve_category_on_merge
+    alt sin existente o unidades incompatibles
+        S->>RP: create_item(...)
+        RP->>DB: INSERT + commit
+        RP-->>S: ShoppingItem (created=True)
+    else ambos sin cantidad
+        Note over S: devuelve el existente sin persistir (created=False)
+    else consolidación con cantidades compatibles
+        S->>RP: update_item(list_id, item_id, quantity, unit, category)
+        RP->>DB: UPDATE + commit
+        RP-->>S: ShoppingItem (created=False)
+    end
+    S-->>R: (ShoppingItem, created)
     R-->>C: 201 creado · 200 consolidado · 404/409 errores de dominio
 ```
 

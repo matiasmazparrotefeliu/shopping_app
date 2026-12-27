@@ -15,7 +15,10 @@ from src.shared.errors import ShoppingListItemNotFoundError
 from src.shared.item_rules import (
     normalize_item_name,
     normalize_notes,
+    resolve_category_on_merge,
     resolve_quantity_unit,
+    sum_quantities,
+    units_compatible,
 )
 
 
@@ -63,7 +66,43 @@ class ShoppingItemService:
         normalized_name = normalize_item_name(name)
         clean_notes = normalize_notes(notes)
         clean_quantity, clean_unit = resolve_quantity_unit(quantity, unit)
-        return self._item_repository.add_or_consolidate(
+        existing = self._item_repository.find_pending_item(
+            list_id, normalized_name, clean_notes
+        )
+        if existing is not None:
+            # Unidades incompatibles con cantidad en ambos: no se consolidan,
+            # se crea una línea nueva para no perder información.
+            incompatible_units = (
+                existing.quantity is not None
+                and clean_quantity is not None
+                and existing.unit is not None
+                and clean_unit is not None
+                and not units_compatible(existing.unit, clean_unit)
+            )
+            if not incompatible_units:
+                new_q, new_u = sum_quantities(
+                    existing.quantity, existing.unit, clean_quantity, clean_unit
+                )
+                if new_q is None:
+                    # Ambos sin cantidad: no se duplica la línea.
+                    return existing, False
+
+                if existing.id is None:
+                    raise ShoppingListItemNotFoundError("Item not found")
+                updated = self._item_repository.update_item(
+                    list_id,
+                    existing.id,
+                    quantity=new_q,
+                    unit=new_u,
+                    category=resolve_category_on_merge(existing.category, category),
+                )
+                if updated is None:
+                    raise ShoppingListItemNotFoundError(
+                        f"Item {existing.id} not found"
+                    )
+                return updated, False
+
+        item = self._item_repository.create_item(
             list_id,
             name,
             normalized_name,
@@ -72,6 +111,7 @@ class ShoppingItemService:
             clean_unit,
             clean_notes,
         )
+        return item, True
 
     def edit_item(
         self, list_id: int, item_id: int, **fields

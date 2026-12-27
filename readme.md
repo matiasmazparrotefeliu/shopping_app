@@ -60,6 +60,7 @@ shopping_app/
 - FIX-SHOP-001: `GET /api/v1/shopping-lists/history` progress summary (`total_items` / `purchased_items`) is computed in `backend/src/application/shopping_list_lifecycle_service.py`; `backend/src/presentation/shopping_lists.py` no longer imports `ShoppingItemService` or `shopping_mode_rules.py`.
 - FIX-SHOP-002: central exception-to-HTTP mapping in `backend/src/presentation/exception_handlers.py` registered in `backend/main.py` (404/409/422), plus central error taxonomy in `backend/src/shared/errors.py` (`AppError` base class with `ListNotOpenError`, `EmptyCompletedListError`, `ItemNotFoundError`, `ShoppingListNotFoundError` and `ShoppingListItemNotFoundError`); list and item routers no longer contain `try/except` translation blocks.
 - FIX-SHOP-003: `shopping_mode_rules.py` moved from `backend/src/shared/` to `backend/src/domain/`; no file under `backend/src/shared/` imports `backend/src/domain/`, and grouping, sorting and progress-counter logic remains unchanged.
+- FIX-SHOP-004: consolidation decisions and `item_rules.py` usage are concentrated in `ShoppingItemService.add_or_consolidate_item()`; `backend/src/infrastructure/db/item_repositories.py` no longer imports `item_rules` and is limited to find/insert/update operations (`find_pending_item`, `create_item`, `update_item`), with the consolidation matrix and 201/200 status codes unchanged.
 
 ## Notes
 
